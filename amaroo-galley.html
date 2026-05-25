@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Amaroo Galley — 4-Week Voyage Menu</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:Georgia,serif;background:#0d3b47;color:#f0ede6;min-height:100vh;overscroll-behavior:none;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+/* TOPBAR */
+.topbar{background:rgba(0,0,0,0.35);padding:16px 16px 12px;border-bottom:2px solid #c4603a;text-align:center;flex-shrink:0;}
+.topbar h1{font-size:22px;font-weight:normal;color:#f7f3ee;letter-spacing:1px;}
+.topbar p{font-size:13px;color:#8bbcc4;margin-top:4px;}
+/* TABS */
+.tabs{display:flex;background:rgba(0,0,0,0.25);border-bottom:1px solid rgba(196,96,58,0.3);flex-shrink:0;position:sticky;top:0;z-index:50;}
+.tab-btn{flex:1;padding:13px 4px;font-size:13px;font-family:Georgia,serif;background:transparent;border:none;border-bottom:3px solid transparent;color:#8bbcc4;cursor:pointer;transition:all 0.15s;}
+.tab-btn.active{color:#f7f3ee;border-bottom-color:#c4603a;font-weight:bold;}
+/* WEEK NAV */
+.week-nav{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;flex-shrink:0;background:rgba(0,0,0,0.1);}
+.week-nav::-webkit-scrollbar{display:none;}
+.wbtn{padding:7px 16px;border-radius:20px;border:1px solid rgba(196,96,58,0.4);background:transparent;font-size:13px;font-family:Georgia,serif;color:#8bbcc4;cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+.wbtn.active{background:#c4603a;color:#fff;border-color:#c4603a;}
+/* SCROLL AREA */
+.scroll-area{flex:1;overflow-y:auto;padding:8px 0 30px;}
+/* DAY CARDS */
+.day-card{margin:0 14px 10px;border:1px solid rgba(196,96,58,0.25);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.04);}
+.day-hdr{padding:10px 14px;background:rgba(196,96,58,0.12);display:flex;justify-content:space-between;align-items:center;}
+.day-hdr .dname{font-weight:bold;font-size:15px;color:#f7f3ee;}
+.day-hdr .cal{font-size:12px;color:#8bbcc4;background:rgba(0,0,0,0.2);padding:3px 9px;border-radius:10px;}
+.meal-row{padding:11px 14px;border-top:1px solid rgba(255,255,255,0.06);}
+.meal-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#c4603a;margin-bottom:3px;}
+.meal-label.dinner-lbl{color:#5ba8be;}
+.meal-name{font-size:14px;color:#e8e0d5;line-height:1.4;}
+.meal-desc{font-size:12px;color:#8bbcc4;margin-top:1px;}
+.recipe-btn{display:inline-flex;align-items:center;gap:4px;margin-top:7px;font-size:12px;color:#5ba8be;background:rgba(91,168,190,0.12);border:1px solid rgba(91,168,190,0.3);border-radius:5px;padding:4px 10px;cursor:pointer;font-family:Georgia,serif;}
+.recipe-btn:active{opacity:0.7;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:#0f4050;border-radius:18px 18px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px 18px 50px;border-top:2px solid #c4603a;}
+.modal-meta{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#c4603a;margin-bottom:6px;}
+.modal h2{font-size:19px;font-weight:normal;color:#f7f3ee;margin-bottom:3px;padding-right:36px;}
+.modal .serves{font-size:13px;color:#8bbcc4;margin-bottom:14px;}
+.close-btn{position:absolute;top:18px;right:18px;font-size:26px;background:none;border:none;color:#8bbcc4;cursor:pointer;line-height:1;}
+.section-hdr{font-size:11px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:#8bbcc4;margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid rgba(196,96,58,0.25);}
+.ing-list{list-style:none;}
+.ing-list li{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:14px;color:#e8e0d5;gap:10px;}
+.ing-list li span{color:#8bbcc4;font-size:13px;text-align:right;flex-shrink:0;}
+.method-step{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start;}
+.step-num{min-width:26px;height:26px;border-radius:50%;background:rgba(196,96,58,0.2);border:1px solid rgba(196,96,58,0.4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#c4603a;flex-shrink:0;}
+.step-text{font-size:14px;color:#e8e0d5;line-height:1.6;padding-top:3px;}
+/* SHOPPING */
+.info-bar{margin:12px 14px;background:rgba(91,168,190,0.12);border:1px solid rgba(91,168,190,0.3);border-radius:10px;padding:11px 13px;font-size:13px;color:#8bbcc4;line-height:1.5;}
+.copy-btn{display:block;margin:10px 14px 4px;width:calc(100% - 28px);padding:12px;border:1px solid rgba(196,96,58,0.5);border-radius:9px;background:rgba(196,96,58,0.1);font-size:14px;font-family:Georgia,serif;color:#f7f3ee;cursor:pointer;}
+.copy-btn:active{background:rgba(196,96,58,0.25);}
+.shop-cat{margin:0 14px 16px;}
+.shop-cat-hdr{font-size:11px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:#c4603a;padding:8px 0 5px;border-bottom:1px solid rgba(196,96,58,0.3);margin-bottom:5px;}
+.shop-item{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);gap:10px;}
+.shop-item .iname{font-size:14px;color:#e8e0d5;}
+.shop-item .iqty{font-size:12px;color:#8bbcc4;white-space:nowrap;flex-shrink:0;}
+/* NOTES */
+.note-card{margin:8px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(196,96,58,0.2);border-radius:12px;padding:14px 15px;}
+.note-title{font-size:14px;font-weight:bold;color:#f7f3ee;margin-bottom:7px;}
+.note-text{font-size:14px;color:#d0c8bc;line-height:1.65;}
+/* HIDDEN */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>&#9875; Amaroo Galley</h1>
+    <p>4-week voyage &middot; 56 meals &middot; no resupply</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('menu',this)">Menu</button>
+    <button class="tab-btn" onclick="showTab('shop',this)">Shopping</button>
+    <button class="tab-btn" onclick="showTab('notes',this)">Notes</button>
+  </div>
+
+  <!-- MENU TAB -->
+  <div id="tab-menu" class="tab-content active" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+    <div class="week-nav" id="week-nav"></div>
+    <div class="scroll-area" id="days-container"></div>
+  </div>
+
+  <!-- SHOP TAB -->
+  <div id="tab-shop" class="tab-content">
+    <div class="scroll-area">
+      <div class="info-bar">Assumes frozen salmon, pulled pork &amp; brisket are already on board. Pantry staples assumed stocked. All items available at Woolworths Birkdale.</div>
+      <button class="copy-btn" onclick="copyList()">&#128203; Copy full list for Woolworths Birkdale</button>
+      <div id="shop-content" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- NOTES TAB -->
+  <div id="tab-notes" class="tab-content">
+    <div class="scroll-area" id="notes-content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleModalClick(event)">
+  <div class="modal" id="modal-inner">
+    <button class="close-btn" onclick="closeModal()" aria-label="Close">&times;</button>
+  </div>
+</div>
+
+<script>
+var WEEKS=[{week:1,days:[
+{day:"Monday",cal:1580,
+lunch:{name:"Salmon & rice bowl",desc:"Soy-ginger dressing, cucumber & spring onion",
+ing:[["Cooked basmati rice","300g dry weight"],["Salmon fillet","2 \u00d7 150g portions"],["Cucumber","\u00bd, sliced"],["Spring onions","2, sliced"],["Soy sauce","3 tbsp"],["Fresh ginger","1 tsp grated"],["Sesame oil","1 tsp"],["Rice wine vinegar","1 tbsp"],["Sesame seeds","1 tsp"]],
+method:["Cook rice per packet. Defrost salmon overnight in bar fridge.","Whisk together soy, ginger, sesame oil and rice wine vinegar to make dressing.","Pan-sear salmon in a dry non-stick pan 3\u20134 min each side until just cooked through. Break into chunks.","Divide rice into bowls. Top with salmon, cucumber and spring onion. Drizzle dressing and scatter sesame seeds."]},
+dinner:{name:"Pulled pork tacos",desc:"Flour tortillas, slaw & jalape\u00f1o",
+ing:[["Pulled pork (frozen)","300g"],["Flour tortillas (large)","4"],["Cabbage","\u00bc, finely shredded"],["Carrot","1, grated"],["Jalape\u00f1os (jarred)","2 tbsp sliced"],["Sour cream","4 tbsp"],["Apple cider vinegar","1 tbsp"],["Salt & pepper","to taste"]],
+method:["Defrost pulled pork overnight. Reheat in a pan with a splash of water, or in steam oven cryovac sealed at 80\u00b0C for 20 min.","Mix shredded cabbage and grated carrot with apple cider vinegar and a pinch of salt. Rest 10 min.","Warm tortillas in a dry pan 30 sec each side.","Fill tortillas with pork, slaw, jalape\u00f1os and a dollop of sour cream."]}},
+
+{day:"Tuesday",cal:1620,
+lunch:{name:"Pasta e fagioli",desc:"Pasta, cannellini beans, tomato & rosemary",
+ing:[["Small pasta (ditalini or broken spaghetti)","150g"],["Cannellini beans","1 \u00d7 400g tin, drained"],["Diced tomatoes","1 \u00d7 400g tin"],["Brown onion","1, diced"],["Garlic","3 cloves, minced"],["Dried rosemary","1 tsp"],["Chicken stock","500ml"],["Olive oil","2 tbsp"],["Parmesan","to serve"]],
+method:["Soften onion in olive oil 5 min. Add garlic and rosemary, cook 1 min.","Add tomatoes and stock, bring to a simmer. Cook 10 min.","Add drained beans and pasta. Simmer 10\u201312 min until pasta is just cooked, adding water if too thick.","Season well. Serve with grated parmesan."]},
+dinner:{name:"Pan-seared salmon",desc:"Garlic butter, roasted sweet potato & green beans",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Sweet potato","400g, cubed"],["Frozen green beans","200g"],["Garlic","3 cloves, minced"],["Butter","40g"],["Olive oil","1 tbsp"],["Lemon","\u00bd"],["Salt & pepper","to taste"]],
+method:["Toss sweet potato in olive oil, salt and pepper. Roast at 200\u00b0C for 25 min until golden.","Steam or boil green beans 4\u20135 min. Drain.","Season salmon. Heat pan over high heat with a little oil. Sear skin-side up 3 min, flip, cook 3 more min.","Reduce heat. Add butter and garlic. Baste salmon with foaming garlic butter 1 min. Squeeze lemon over.","Serve with sweet potato and beans."]}},
+
+{day:"Wednesday",cal:1550,
+lunch:{name:"Brisket fried rice",desc:"Egg, soy & sesame oil",
+ing:[["Cooked rice (day-old)","400g cooked"],["Brisket (frozen)","200g, chopped"],["Eggs","2"],["Frozen peas","100g"],["Carrot","1, diced small"],["Soy sauce","2 tbsp"],["Sesame oil","1 tsp"],["Garlic","2 cloves, minced"],["Vegetable oil","2 tbsp"],["Spring onions","2, sliced"]],
+method:["Defrost brisket and chop into small pieces.","Heat oil in a large pan over high heat. Fry garlic 30 sec. Add carrot and peas, stir-fry 2 min. Push to side.","Crack eggs into pan, scramble quickly, then mix through.","Add rice and brisket. Stir-fry 3\u20134 min until rice is hot and slightly crispy.","Add soy and sesame oil. Toss. Top with spring onions."]},
+dinner:{name:"Spaghetti aglio e olio with tuna",desc:"Canned tuna & capers",
+ing:[["Spaghetti","200g"],["Canned tuna in oil","2 \u00d7 185g tins, drained"],["Garlic","4 cloves, thinly sliced"],["Capers","2 tbsp"],["Chilli flakes","\u00bd tsp"],["Extra virgin olive oil","60ml"],["Dried parsley","2 tbsp"],["Parmesan","to serve"]],
+method:["Cook spaghetti in well-salted boiling water until al dente. Reserve \u00bd cup pasta water.","Gently warm olive oil in a large pan over low-medium heat. Add garlic slices and chilli flakes \u2014 cook slowly until garlic is golden (not brown), about 4 min.","Add capers and drained tuna. Stir gently.","Add drained pasta and a splash of pasta water. Toss well to coat. Finish with parsley and parmesan."]}},
+
+{day:"Thursday",cal:1640,
+lunch:{name:"Salmon patties",desc:"Homemade bread & tartare sauce",
+ing:[["Salmon (cooked or defrosted)","300g, flaked"],["Potato","200g, mashed"],["Egg","1"],["Spring onion","2, finely sliced"],["Dijon mustard","1 tsp"],["Capers","1 tbsp, chopped"],["Breadcrumbs","50g"],["Oil","for frying"],["Mayo","3 tbsp"],["Pickles","1 tbsp, chopped (for tartare)"]],
+method:["Mix flaked salmon, mashed potato, egg, spring onion, mustard and capers. Season well.","Shape into 4 patties. Coat in breadcrumbs.","Pan-fry in oil over medium heat 3\u20134 min each side until golden.","Make tartare: mix mayo with chopped pickles and a squeeze of lemon.","Serve on sliced homemade bread with tartare sauce."]},
+dinner:{name:"Pulled pork ramen",desc:"Soft egg, bok choy & broth",
+ing:[["Pulled pork (frozen)","250g"],["Ramen noodles","2 packs"],["Eggs","2"],["Frozen bok choy","200g"],["Chicken stock","1L"],["Soy sauce","3 tbsp"],["Miso paste","1 tbsp"],["Ginger","1 tsp grated"],["Sesame oil","1 tsp"],["Spring onions","2, sliced"]],
+method:["Soft-boil eggs 6.5 min, cool in cold water, peel and halve.","Defrost and heat pulled pork.","Bring stock to a simmer with soy, miso and ginger. Add bok choy for last 2 min.","Cook ramen noodles per packet.","Divide noodles into bowls. Ladle broth and bok choy over. Top with pork, egg halves, spring onion and a drizzle of sesame oil."]}},
+
+{day:"Friday",cal:1590,
+lunch:{name:"Lentil & vegetable soup",desc:"With homemade bread",
+ing:[["Red lentils","200g"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Carrots","2, diced"],["Zucchini","1, diced"],["Diced tomatoes","1 \u00d7 400g tin"],["Chicken stock","1L"],["Ground cumin","1 tsp"],["Smoked paprika","1 tsp"],["Olive oil","2 tbsp"]],
+method:["Soften onion in olive oil 5 min. Add garlic, cumin, paprika \u2014 cook 1 min.","Add carrot, zucchini, tomatoes and stock. Bring to boil.","Add rinsed lentils. Simmer 20 min until lentils are soft and soup is thick.","Season and serve with sliced homemade bread."]},
+dinner:{name:"BBQ salmon with chimichurri",desc:"Rice & corn",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Jasmine rice","300g dry"],["Frozen corn kernels","150g"],["Dried parsley","3 tbsp"],["Garlic","2 cloves, minced"],["Olive oil","60ml"],["Red wine vinegar","2 tbsp"],["Chilli flakes","pinch"],["Salt","to taste"]],
+method:["Cook rice. Defrost corn and warm in pan with a little butter.","Make chimichurri: combine parsley, garlic, olive oil, vinegar, chilli flakes and salt. Set aside.","BBQ salmon skin-side down 4\u20135 min over medium-high heat. Flip, cook 2\u20133 more min.","Serve over rice with corn, chimichurri spooned generously over."]}},
+
+{day:"Saturday",cal:1680,
+lunch:{name:"Brisket hash",desc:"Potato, onion & fried egg",
+ing:[["Brisket (frozen)","200g, shredded"],["Potatoes","400g, cubed small"],["Brown onion","1, diced"],["Capsicum","\u00bd, diced"],["Eggs","2"],["Smoked paprika","1 tsp"],["Oil","2 tbsp"]],
+method:["Par-boil potato cubes 5 min, drain.","Heat oil in large pan. Fry potatoes over medium-high heat until browning, about 8 min.","Add onion and capsicum, cook 5 min. Add brisket and paprika. Cook until everything is nicely browned and crispy in spots.","Push mixture to edges. Fry eggs in the middle to your liking. Season and serve from the pan."]},
+dinner:{name:"Pasta bake",desc:"Penne, pulled pork, passata, olives & mozzarella",
+ing:[["Penne","250g"],["Pulled pork","250g, shredded"],["Tomato passata","500ml"],["Olives (pitted kalamata)","80g"],["Mozzarella","200g, sliced or grated"],["Garlic","3 cloves, minced"],["Dried oregano","1 tsp"],["Olive oil","1 tbsp"],["Parmesan","to top"]],
+method:["Cook penne until just under al dente (1\u20132 min less than packet). Drain.","Soften garlic in oil. Add passata and oregano, simmer 5 min. Season.","Mix pasta, sauce, pulled pork and olives. Pour into baking dish.","Layer mozzarella and parmesan on top. Bake at 200\u00b0C for 20\u201325 min until bubbling and golden."]}},
+
+{day:"Sunday",cal:1600,
+lunch:{name:"Egg fried rice",desc:"Peas, carrot & sesame",
+ing:[["Day-old cooked rice","400g"],["Eggs","2"],["Frozen peas","120g"],["Carrot","1, diced small"],["Soy sauce","2 tbsp"],["Sesame oil","1 tsp"],["Garlic","2 cloves"],["Oil","2 tbsp"],["Spring onions","to serve"]],
+method:["Heat oil in wok over high heat. Fry garlic 30 sec. Add carrot and peas, stir-fry 2 min.","Push to side. Scramble eggs in the same pan.","Add cold rice, break up lumps. Stir-fry 4 min until hot and starting to crisp.","Season with soy and sesame oil. Top with spring onions."]},
+dinner:{name:"Miso-glazed salmon",desc:"Steamed broccolini & soba noodles",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Soba noodles","200g"],["Frozen broccolini","200g"],["White miso paste","2 tbsp"],["Soy sauce","1 tbsp"],["Honey","1 tbsp"],["Sesame oil","1 tsp"],["Ginger","1 tsp grated"]],
+method:["Mix miso, soy, honey, sesame oil and ginger into a glaze.","Brush salmon generously with glaze. Marinate 15 min if time allows.","Cook soba per packet. Drain and rinse. Steam broccolini 3\u20134 min.","Bake glazed salmon at 200\u00b0C for 12\u201314 min, or pan-sear 3 min per side.","Serve over soba with broccolini."]}}
+]},
+
+{week:2,days:[
+{day:"Monday",cal:1570,
+lunch:{name:"Tuna & chickpea salad",desc:"Lemon, capers & homemade bread",
+ing:[["Canned tuna in oil","2 \u00d7 185g tins, drained"],["Chickpeas","1 \u00d7 400g tin, drained"],["Capers","2 tbsp"],["Spring onion","\u00bd, finely diced"],["Lemon","1, juiced"],["Olive oil","2 tbsp"],["Dried parsley","1 tbsp"]],
+method:["Drain tuna, reserving a little oil if desired for dressing.","Combine tuna, chickpeas, capers and onion in a bowl.","Dress with lemon juice, olive oil, salt and pepper. Toss gently.","Serve alongside sliced homemade bread."]},
+dinner:{name:"Brisket tacos",desc:"Pickled onion, sour cream & corn salsa",
+ing:[["Brisket (frozen)","300g, sliced or shredded"],["Flour tortillas","4"],["Red onion","1, thinly sliced"],["Apple cider vinegar","3 tbsp"],["Frozen corn","150g, defrosted"],["Sour cream","4 tbsp"],["Jalape\u00f1os","2 tbsp"],["Lemon","\u00bd, juiced"]],
+method:["Quick-pickle onion: combine sliced onion and vinegar with a pinch of salt. Rest 20 min.","Defrost and warm brisket in a pan or steam oven.","Make corn salsa: combine corn, lemon juice, salt and jalape\u00f1os.","Warm tortillas. Fill with brisket, pickled onion, corn salsa and sour cream."]}},
+
+{day:"Tuesday",cal:1610,
+lunch:{name:"Minestrone",desc:"Pasta, cannellini, tomato, zucchini & carrot",
+ing:[["Small pasta","100g"],["Cannellini beans","1 \u00d7 400g tin, drained"],["Diced tomatoes","1 \u00d7 400g tin"],["Zucchini","1, diced"],["Carrots","2, diced"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Chicken stock","1.2L"],["Dried oregano","1 tsp"],["Olive oil","2 tbsp"],["Parmesan","to serve"]],
+method:["Soften onion, carrot and zucchini in oil 7 min. Add garlic and oregano, cook 1 min.","Add tomatoes, stock and beans. Bring to boil, simmer 10 min.","Add pasta, cook 10 more min. Season well.","Serve with parmesan and bread."]},
+dinner:{name:"Salmon & potato bake",desc:"Cream, dill & lemon",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Potatoes","500g, very thinly sliced"],["UHT thickened cream","300ml"],["Garlic","3 cloves, minced"],["Dried dill","2 tsp"],["Lemon","\u00bd, zested and juiced"],["Butter","20g, for greasing"]],
+method:["Grease a baking dish with butter. Layer potato slices with seasoning.","Mix cream, garlic, dill and lemon zest and juice. Pour over potatoes.","Cover with foil. Bake 35 min at 190\u00b0C.","Remove foil. Lay salmon fillets on top. Season. Return uncovered for 15 min.","Rest 5 min before serving."]}},
+
+{day:"Wednesday",cal:1550,
+lunch:{name:"Pulled pork quesadillas",desc:"Cheddar & jalape\u00f1o",
+ing:[["Pulled pork","200g"],["Flour tortillas (large)","4"],["Cheddar","120g, grated"],["Jalape\u00f1os","2 tbsp"],["Sour cream","to serve"]],
+method:["Heat pulled pork gently in a pan.","Place a tortilla in a dry pan over medium heat. Cover half with cheese, pork and jalape\u00f1os. Fold over.","Cook 2\u20133 min until golden. Flip carefully, cook 2 min more.","Cut into wedges. Serve with sour cream."]},
+dinner:{name:"Spaghetti with anchovy & chilli",desc:"Olive oil, breadcrumbs & parmesan",
+ing:[["Spaghetti","200g"],["Canned anchovies","1 \u00d7 45g tin"],["Garlic","4 cloves, sliced"],["Chilli flakes","\u00bd tsp"],["Breadcrumbs (from stale bread)","3 tbsp"],["Extra virgin olive oil","70ml"],["Parmesan","to serve"],["Dried parsley","2 tbsp"]],
+method:["Toast breadcrumbs in a dry pan until golden. Set aside.","Cook spaghetti in salted water. Reserve \u00bd cup pasta water.","Gently warm olive oil with garlic and anchovies over low heat \u2014 anchovies dissolve into the oil, about 4 min. Add chilli flakes.","Add drained pasta and pasta water. Toss. Top with toasted breadcrumbs, parsley and parmesan."]}},
+
+{day:"Thursday",cal:1630,
+lunch:{name:"Lentil dal with flatbread",desc:"Rice, cumin & coconut milk",
+ing:[["Red lentils","200g"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Ginger","1 tbsp grated"],["Coconut milk","1 \u00d7 400ml tin"],["Diced tomatoes","1 \u00d7 400g tin"],["Ground cumin","1 tsp"],["Ground coriander","1 tsp"],["Curry powder","1 tsp"],["Oil","2 tbsp"],["Cooked basmati rice","300g dry weight"]],
+method:["Soften onion in oil 5 min. Add garlic, ginger and spices. Cook 2 min.","Add rinsed lentils, tomatoes and coconut milk. Simmer 20\u201325 min until very soft.","Season well. Serve over rice.","For flatbread: mix plain flour, water and pinch of salt into a soft dough. Roll thin. Cook dry in a hot pan 2 min per side."]},
+dinner:{name:"BBQ salmon with sweet chilli glaze",desc:"Bok choy & jasmine rice",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Sweet chilli sauce","4 tbsp"],["Soy sauce","1 tbsp"],["Jasmine rice","300g dry"],["Frozen bok choy","200g"],["Sesame oil","1 tsp"],["Garlic","1 clove, minced"]],
+method:["Cook rice. Mix sweet chilli and soy sauce into glaze.","Brush salmon with glaze. BBQ over medium-high heat 4 min per side, brushing again when flipped.","Stir-fry bok choy with garlic and sesame oil 3 min.","Serve salmon over rice with bok choy."]}},
+
+{day:"Friday",cal:1580,
+lunch:{name:"Egg & vegetable frittata",desc:"With homemade bread",
+ing:[["Eggs","5"],["Zucchini","1, grated"],["Capsicum","\u00bd, diced"],["Brown onion","\u00bd, diced"],["Cheddar","60g, grated"],["Frozen spinach","100g, thawed & squeezed dry"],["Olive oil","2 tbsp"],["Dried oregano","\u00bd tsp"]],
+method:["Preheat oven to 180\u00b0C. Soften onion, capsicum and zucchini in oil in an oven-safe pan 5 min.","Add squeezed spinach. Season.","Beat eggs with cheese, salt, pepper and oregano. Pour over vegetables.","Cook on stovetop 3 min until edges set. Transfer to oven, bake 15 min until puffed and golden.","Slice into wedges. Serve with bread."]},
+dinner:{name:"Brisket noodle bowl",desc:"Hoisin, cucumber, carrot & sesame",
+ing:[["Brisket (frozen)","280g, sliced"],["Ramen or soba noodles","200g"],["Cucumber","\u00bd, julienned or sliced"],["Carrot","1, grated"],["Hoisin sauce","3 tbsp"],["Soy sauce","1 tbsp"],["Sesame oil","1 tsp"],["Sesame seeds","1 tsp"],["Spring onions","2, sliced"]],
+method:["Defrost and warm brisket. Slice.","Cook noodles per packet.","Mix hoisin, soy and sesame oil as a dressing.","Divide noodles into bowls. Top with brisket, cucumber and carrot. Drizzle dressing. Scatter sesame seeds and spring onions."]}},
+
+{day:"Saturday",cal:1650,
+lunch:{name:"Salmon & corn chowder",desc:"With homemade bread",
+ing:[["Salmon (frozen)","250g"],["Frozen corn","200g"],["Potato","300g, cubed"],["Brown onion","1, diced"],["Chicken stock","700ml"],["UHT cream","150ml"],["Butter","30g"],["Garlic","2 cloves"],["Dried dill","1 tsp"]],
+method:["Soften onion in butter 5 min. Add garlic, cook 1 min.","Add potato and stock. Simmer 12 min until potato is nearly tender.","Add corn. Cook salmon separately in a pan or steam, then flake.","Add cream and salmon to chowder. Simmer gently 5 min. Add dill and season.","Serve with homemade bread."]},
+dinner:{name:"Pulled pork rice bowl",desc:"Cabbage slaw & fried egg",
+ing:[["Pulled pork","280g"],["Jasmine rice","300g dry"],["Cabbage","\u00bc small, shredded"],["Carrot","1, grated"],["Apple cider vinegar","1 tbsp"],["Eggs","2"],["Hoisin sauce","2 tbsp"],["Sesame oil","1 tsp"]],
+method:["Cook rice. Toss cabbage and carrot with vinegar and pinch of salt. Rest 10 min.","Warm pulled pork with hoisin sauce in pan until slightly sticky.","Fry eggs to your liking.","Assemble bowls: rice, pork, slaw. Top with fried egg and drizzle of sesame oil."]}},
+
+{day:"Sunday",cal:1600,
+lunch:{name:"Pasta with tomatoes, olives & feta",desc:"Capers & lemon",
+ing:[["Penne or spaghetti","200g"],["Diced tomatoes","1 \u00d7 400g tin"],["Olives (kalamata)","80g, halved"],["Feta","100g, crumbled"],["Capers","2 tbsp"],["Garlic","3 cloves, minced"],["Olive oil","3 tbsp"],["Dried oregano","1 tsp"],["Lemon","\u00bd, juiced"]],
+method:["Cook pasta. Reserve pasta water.","Gently warm garlic in olive oil 2 min. Add tomatoes, olives, capers and oregano. Simmer 8 min.","Toss with pasta and a splash of pasta water. Squeeze lemon over.","Top with crumbled feta."]},
+dinner:{name:"Salmon with lemon caper butter",desc:"Mashed potato",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Potatoes","500g"],["Butter","60g total"],["Capers","2 tbsp"],["Lemon","1, juiced"],["Warm milk (powdered)","80ml"],["Garlic","1 clove, minced"]],
+method:["Boil potatoes until tender. Drain. Mash with 30g butter, warm milk, salt.","Season salmon. Pan-sear in a little oil, 3\u20134 min each side.","Remove salmon. Add remaining butter to pan with garlic and capers. Cook until foaming, 1 min. Squeeze in lemon.","Spoon butter sauce over salmon. Serve with mash."]}}
+]},
+
+{week:3,days:[
+{day:"Monday",cal:1590,
+lunch:{name:"Brisket & lentil stew",desc:"With homemade bread",
+ing:[["Brisket (frozen)","250g, diced"],["Green/brown lentils","200g"],["Brown onion","1, diced"],["Carrots","2, diced"],["Diced tomatoes","1 \u00d7 400g tin"],["Beef stock","800ml"],["Garlic","3 cloves"],["Smoked paprika","1 tsp"],["Dried thyme","1 tsp"],["Oil","2 tbsp"]],
+method:["Defrost brisket. Soften onion and carrot in oil 6 min. Add garlic, paprika and thyme.","Add lentils, tomatoes, stock and brisket. Bring to boil.","Simmer 30\u201335 min until lentils are tender and stew is thick. Season.","Serve with homemade bread."]},
+dinner:{name:"Salmon teriyaki rice bowl",desc:"Broccoli & pickled cucumber",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Teriyaki sauce","4 tbsp"],["Basmati rice","300g dry"],["Frozen broccoli","200g"],["Cucumber","\u00bd, thinly sliced"],["Rice wine vinegar","1 tbsp"],["Sugar","pinch"],["Sesame seeds","1 tsp"]],
+method:["Quick-pickle cucumber: combine slices with rice wine vinegar and pinch of sugar. Rest 15 min.","Cook rice. Steam broccoli 4 min.","Brush salmon with teriyaki. Pan-sear 3 min each side, brushing again when flipped.","Serve over rice with broccoli and pickled cucumber. Scatter sesame seeds."]}},
+
+{day:"Tuesday",cal:1560,
+lunch:{name:"Pulled pork bao",desc:"Homemade dough, hoisin & cucumber",
+ing:[["Pulled pork","200g"],["Plain flour","300g"],["Instant yeast","1 tsp"],["Warm water","160ml"],["Sugar","1 tsp"],["Hoisin sauce","3 tbsp"],["Cucumber","\u00bd, sliced"],["Spring onion","2, sliced"]],
+method:["Mix flour, yeast, sugar and water. Knead 8 min until smooth. Cover and rest 1 hour.","Divide into 6 balls. Roll each into an oval. Fold over a floured chopstick or finger.","Steam over boiling water 12 min until puffy. (Steam oven: 12 min at 100\u00b0C steam.)","Warm pulled pork with hoisin. Fill bao with pork, cucumber and spring onion."]},
+dinner:{name:"Pasta arrabiata with cannellini beans",desc:"Parmesan",
+ing:[["Penne","200g"],["Diced tomatoes","1 \u00d7 400g tin"],["Cannellini beans","1 \u00d7 400g tin, drained"],["Garlic","4 cloves, sliced"],["Chilli flakes","1 tsp"],["Olive oil","4 tbsp"],["Dried oregano","1 tsp"],["Parmesan","to serve"]],
+method:["Cook pasta.","Warm olive oil with garlic and chilli flakes over medium heat until garlic is golden, about 4 min.","Add tomatoes and oregano. Simmer 12 min until reduced. Add beans, simmer 3 min. Season.","Toss with pasta. Serve with parmesan."]}},
+
+{day:"Wednesday",cal:1620,
+lunch:{name:"Salmon fishcakes",desc:"With slaw & homemade bread",
+ing:[["Salmon (cooked or defrosted)","300g, flaked"],["Mashed potato","250g"],["Egg","1"],["Capers","1 tbsp, chopped"],["Dijon mustard","1 tsp"],["Breadcrumbs","60g"],["Cabbage","\u00bc small, shredded"],["Carrot","1, grated"],["Mayo","3 tbsp"],["Lemon","\u00bd"],["Oil","for frying"]],
+method:["Mix salmon, mashed potato, egg, capers and mustard. Season. Shape into 4 patties.","Coat in breadcrumbs. Refrigerate 15 min to firm up if time allows.","Pan-fry in oil 3\u20134 min per side until golden.","Mix cabbage and carrot with mayo and lemon juice for slaw.","Serve fishcakes with slaw and homemade bread."]},
+dinner:{name:"Pulled pork ragu",desc:"Over pappardelle with parmesan",
+ing:[["Pulled pork","280g, shredded"],["Pappardelle","200g"],["Diced tomatoes","1 \u00d7 400g tin"],["Tomato passata","200ml"],["Garlic","3 cloves, minced"],["Brown onion","1, diced"],["Dried rosemary","1 tsp"],["Olive oil","2 tbsp"],["Red wine vinegar","1 tbsp"],["Parmesan","generous"]],
+method:["Soften onion in oil 5 min. Add garlic and rosemary, cook 1 min.","Add tomatoes, passata and red wine vinegar. Simmer 10 min.","Add pulled pork, stir and simmer another 10 min until rich and thick. Make double batch \u2014 use again Thursday.","Cook pappardelle. Toss with ragu. Serve with generous parmesan."]}},
+
+{day:"Thursday",cal:1680,
+lunch:{name:"Chickpea & tomato stew",desc:"Cumin & coriander over rice",
+ing:[["Chickpeas","2 \u00d7 400g tins, drained"],["Diced tomatoes","1 \u00d7 400g tin"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Ground cumin","1 tsp"],["Ground coriander","1 tsp"],["Smoked paprika","1 tsp"],["Chicken stock","300ml"],["Olive oil","2 tbsp"],["Cooked rice","300g dry weight"]],
+method:["Soften onion in oil 5 min. Add garlic and spices, cook 2 min.","Add chickpeas, tomatoes and stock. Simmer 20 min until thick.","Season. Serve over rice. Flatbread optional on the side."]},
+dinner:{name:"Pulled pork ragu (day two)",desc:"Over pappardelle with parmesan",
+ing:[["Reserved ragu from Wednesday","full batch"],["Pappardelle","200g"],["Parmesan","generous"]],
+method:["Reheat ragu gently, adding a splash of water if needed.","Cook pappardelle. Toss with hot ragu.","Serve with lots of freshly grated parmesan."]}},
+
+{day:"Friday",cal:1610,
+lunch:{name:"Tuna melt",desc:"On homemade bread with tomato & cheddar",
+ing:[["Canned tuna in oil","2 \u00d7 185g tins, drained"],["Homemade bread","4 slices"],["Cheddar","100g, sliced"],["Diced tomatoes (or fresh)","4 tbsp"],["Dijon mustard","1 tsp"],["Mayo","2 tbsp"],["Capers","1 tbsp"]],
+method:["Mix tuna with mayo, mustard and capers. Season.","Pile tuna onto bread slices. Top with tomato and cheddar.","Grill or bake at 200\u00b0C until cheese is melted and bubbling, 8\u201310 min.","Serve immediately."]},
+dinner:{name:"BBQ salmon with herb butter",desc:"Roasted potato & green beans",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Potatoes","400g, cubed"],["Frozen green beans","200g"],["Butter","50g, softened"],["Garlic","1 clove, minced"],["Dried dill","1 tsp"],["Dried parsley","1 tsp"],["Lemon","\u00bd"],["Olive oil","1 tbsp"]],
+method:["Roast potatoes in olive oil at 200\u00b0C for 30 min until golden.","Mix butter with garlic, dill and parsley for herb butter.","BBQ salmon 4\u20135 min per side.","Steam green beans 4 min.","Top salmon with a good knob of herb butter. Serve with potatoes and beans."]}},
+
+{day:"Saturday",cal:1570,
+lunch:{name:"Lentil & vegetable soup",desc:"",
+ing:[["Red lentils","200g"],["Brown onion","1, diced"],["Carrots","2, diced"],["Frozen spinach","150g"],["Diced tomatoes","1 \u00d7 400g tin"],["Chicken stock","1.2L"],["Garlic","3 cloves"],["Ground cumin","1 tsp"],["Smoked paprika","1 tsp"],["Olive oil","2 tbsp"]],
+method:["Soften onion and carrot in oil 6 min. Add garlic and spices.","Add lentils, tomatoes, stock and spinach. Simmer 25 min.","Partially blend for a creamier texture if desired. Season and serve with bread."]},
+dinner:{name:"Brisket fried noodles",desc:"Hoisin, bok choy & sesame",
+ing:[["Brisket","250g, sliced thin"],["Ramen noodles","2 packs"],["Frozen bok choy","200g"],["Hoisin sauce","3 tbsp"],["Soy sauce","1 tbsp"],["Sesame oil","1 tsp"],["Garlic","2 cloves"],["Ginger","1 tsp"],["Oil","2 tbsp"],["Spring onions","2"],["Sesame seeds","1 tsp"]],
+method:["Cook noodles per packet. Drain. Defrost and slice brisket.","Heat oil in a wok. Stir-fry garlic and ginger 30 sec.","Add brisket, stir-fry 2 min. Add bok choy, cook 2 min.","Add noodles, hoisin and soy. Toss over high heat 2 min.","Serve with sesame oil, spring onions and sesame seeds."]}},
+
+{day:"Sunday",cal:1550,
+lunch:{name:"Scrambled eggs with smoked salmon",desc:"Cream cheese on homemade bread",
+ing:[["Eggs","4"],["Smoked salmon","100g"],["Cream cheese","60g"],["Butter","20g"],["Spring onion","1, sliced"],["Capers","1 tbsp"],["Homemade bread or rolls","2"]],
+method:["Beat eggs with salt and pepper.","Melt butter in a pan over low heat. Add eggs. Stir slowly and continuously until just creamy \u2014 pull off heat while still slightly wet.","Toast bread. Spread with cream cheese.","Top with scrambled eggs, smoked salmon, capers and spring onion."]},
+dinner:{name:"Pasta with tuna, lemon & capers",desc:"Olive oil & herbs",
+ing:[["Spaghetti","200g"],["Canned tuna in oil","2 \u00d7 185g tins, drained"],["Capers","2 tbsp"],["Lemon","1, zested and juiced"],["Garlic","2 cloves, sliced"],["Extra virgin olive oil","60ml"],["Dried parsley","2 tbsp"],["Chilli flakes","pinch"],["Parmesan","to serve"]],
+method:["Cook spaghetti. Reserve pasta water.","Warm olive oil with garlic and chilli flakes over low heat 3 min.","Add tuna, capers and lemon zest and juice. Stir gently.","Toss with pasta and a splash of pasta water. Top with parsley and parmesan."]}}
+]},
+
+{week:4,days:[
+{day:"Monday",cal:1600,
+lunch:{name:"Salmon & rice congee",desc:"Ginger, sesame & spring onion",
+ing:[["Salmon (frozen)","200g"],["Jasmine rice","150g"],["Chicken stock","1.2L"],["Ginger","2 tbsp grated"],["Soy sauce","2 tbsp"],["Sesame oil","1 tsp"],["Spring onions","3, sliced"],["Sesame seeds","1 tsp"]],
+method:["Rinse rice. Combine with stock and half the ginger. Bring to boil, reduce to low simmer.","Cook uncovered 30\u201340 min, stirring occasionally, until rice breaks down into a thick porridge.","Defrost and steam or pan-cook salmon. Flake.","Stir soy into congee. Top with salmon, remaining ginger, sesame oil, spring onions and sesame seeds."]},
+dinner:{name:"Pulled pork nachos",desc:"Beans, cheese, jalape\u00f1o & sour cream",
+ing:[["Pulled pork","250g"],["Corn chips","200g"],["Kidney beans","1 \u00d7 400g tin, drained"],["Cheddar","150g, grated"],["Jalape\u00f1os","3 tbsp"],["Sour cream","4 tbsp"],["Tomato passata","200ml"],["Garlic","2 cloves, minced"],["Smoked paprika","1 tsp"]],
+method:["Warm passata with garlic and paprika 5 min.","Layer corn chips on a baking tray. Top with beans, pulled pork and cheese.","Bake at 200\u00b0C for 12\u201315 min until cheese is melted.","Serve with passata sauce, jalape\u00f1os and sour cream on the side."]}},
+
+{day:"Tuesday",cal:1640,
+lunch:{name:"Brisket & potato soup",desc:"With homemade bread",
+ing:[["Brisket (frozen)","200g, diced"],["Potatoes","400g, cubed"],["Brown onion","1, diced"],["Carrots","2, diced"],["Beef stock","1L"],["Garlic","3 cloves"],["Dried thyme","1 tsp"],["Smoked paprika","\u00bd tsp"],["Oil","2 tbsp"]],
+method:["Soften onion and carrot in oil 5 min. Add garlic, thyme and paprika.","Add defrosted brisket, potato and stock. Bring to boil.","Simmer 25 min until potato is tender. Lightly mash some potato into soup for thickness.","Season well. Serve with homemade bread."]},
+dinner:{name:"Salmon pasta with cream & capers",desc:"Lemon & dill",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Penne or spaghetti","200g"],["UHT cream","200ml"],["Capers","2 tbsp"],["Lemon","1, zested and juiced"],["Dried dill","2 tsp"],["Garlic","2 cloves, minced"],["Butter","20g"]],
+method:["Cook pasta. Pan-sear salmon 3 min each side. Remove and flake.","In same pan, soften garlic in butter. Add cream, lemon zest, dill and capers. Simmer 3 min.","Toss pasta in sauce. Fold through salmon gently.","Finish with lemon juice and season well."]}},
+
+{day:"Wednesday",cal:1570,
+lunch:{name:"Chickpea shakshuka",desc:"Baked eggs & homemade bread",
+ing:[["Eggs","4"],["Chickpeas","1 \u00d7 400g tin, drained"],["Diced tomatoes","1 \u00d7 400g tin"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Capsicum","\u00bd, diced"],["Ground cumin","1 tsp"],["Smoked paprika","1 tsp"],["Chilli flakes","pinch"],["Olive oil","2 tbsp"],["Feta","60g, crumbled"]],
+method:["Soften onion and capsicum in oil in an oven-safe pan 6 min. Add garlic and spices, cook 2 min.","Add tomatoes and chickpeas. Simmer 10 min until slightly thickened.","Make 4 wells. Crack an egg into each.","Cover and cook on low heat 5\u20137 min until whites are set (or bake at 180\u00b0C for 10 min).","Scatter feta. Serve with homemade bread."]},
+dinner:{name:"Pulled pork fried rice",desc:"Egg, peas & hoisin",
+ing:[["Pulled pork","250g"],["Day-old cooked rice","400g"],["Eggs","2"],["Frozen peas","120g"],["Hoisin sauce","2 tbsp"],["Soy sauce","1 tbsp"],["Sesame oil","1 tsp"],["Garlic","2 cloves"],["Oil","2 tbsp"],["Spring onions","2, sliced"]],
+method:["Warm pulled pork in pan until slightly caramelised.","Heat oil in wok. Fry garlic 30 sec. Add peas. Push to side.","Scramble eggs in the pan.","Add rice and pork. Stir-fry 4 min over high heat.","Season with hoisin and soy. Finish with sesame oil and spring onions."]}},
+
+{day:"Thursday",cal:1590,
+lunch:{name:"Tuna pasta salad",desc:"Olives, capsicum & lemon dressing",
+ing:[["Penne","200g"],["Canned tuna in oil","2 \u00d7 185g tins, drained"],["Olives","80g"],["Capsicum","\u00bd, diced (jarred or frozen OK)"],["Capers","2 tbsp"],["Lemon","1, juiced"],["Olive oil","3 tbsp"],["Dijon mustard","1 tsp"]],
+method:["Cook penne. Rinse under cold water. Drain well.","Whisk lemon juice, olive oil and mustard into a dressing.","Combine pasta, tuna, olives, capsicum and capers.","Dress and toss well. Season. Serve at room temperature."]},
+dinner:{name:"BBQ brisket with chimichurri",desc:"Corn & mashed potato",
+ing:[["Brisket (frozen)","300g, sliced"],["Potatoes","500g"],["Frozen corn","150g"],["Butter","40g"],["Warm milk","80ml"],["Dried parsley","3 tbsp"],["Garlic","2 cloves, minced"],["Olive oil","60ml"],["Red wine vinegar","2 tbsp"],["Chilli flakes","pinch"]],
+method:["Boil potatoes until tender. Mash with butter and milk. Season.","Warm corn with a little butter.","Make chimichurri: combine parsley, garlic, olive oil, vinegar, chilli and salt.","Slice and warm brisket in a pan, or briefly on the BBQ for colour.","Serve brisket over mash with corn and generous chimichurri."]}},
+
+{day:"Friday",cal:1620,
+lunch:{name:"Lentil & spinach soup",desc:"With flatbread",
+ing:[["Red lentils","200g"],["Frozen spinach","150g"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Chicken stock","1.2L"],["Ground cumin","1 tsp"],["Ground coriander","1 tsp"],["Lemon","\u00bd, juiced"],["Olive oil","2 tbsp"]],
+method:["Soften onion in oil. Add garlic and spices.","Add lentils, stock and spinach. Simmer 25 min.","Squeeze in lemon. Season well.","Serve with flatbread: mix plain flour, water and pinch of salt, roll thin, cook dry in pan 2 min per side."]},
+dinner:{name:"Pesto-crusted salmon",desc:"Roasted sweet potato & green beans",
+ing:[["Salmon fillets","2 \u00d7 160g"],["Sweet potato","400g, cubed"],["Frozen green beans","200g"],["Breadcrumbs","40g"],["Parmesan","30g, grated"],["Olive oil","4 tbsp total"],["Garlic","1 clove, minced"],["Dried basil","2 tsp"],["Dijon mustard","1 tsp"]],
+method:["Roast sweet potato at 200\u00b0C with 2 tbsp oil and salt for 25 min.","Mix breadcrumbs, parmesan, 2 tbsp olive oil, garlic and basil.","Brush salmon with mustard. Press crumb mixture onto top.","Bake at 200\u00b0C for 14\u201316 min until crust is golden.","Steam beans 4 min. Serve with salmon and sweet potato."]}},
+
+{day:"Saturday",cal:1660,
+lunch:{name:"Pulled pork grilled cheese",desc:"Homemade bread & pickles",
+ing:[["Pulled pork","200g"],["Homemade bread","4 thick slices"],["Cheddar","120g, grated"],["Pickles / cornichons","2 tbsp, sliced"],["Dijon mustard","1 tsp"],["Butter","30g, for outsides"]],
+method:["Warm pulled pork.","Spread mustard on bread. Layer cheese, pulled pork and pickles on two slices. Top with remaining bread.","Butter the outsides of both sandwiches.","Cook in a pan over medium heat, pressing gently, 3\u20134 min per side until golden and cheese melts.","Slice and serve immediately."]},
+dinner:{name:"Spaghetti carbonara",desc:"Bacon, egg & parmesan",
+ing:[["Spaghetti","200g"],["Bacon or pancetta","150g, diced"],["Eggs","3 whole + 1 extra yolk"],["Parmesan","80g, grated"],["Garlic","1 clove (optional)"],["Black pepper","generous amount"]],
+method:["Cook spaghetti in well-salted water until al dente. Reserve 1 cup pasta water.","Fry bacon in a large pan until crispy. Add garlic for last minute if using, then discard.","Beat eggs and extra yolk with parmesan and generous black pepper.","Remove pan from heat. Add drained pasta. Pour egg mixture over, tossing rapidly and adding pasta water splash by splash until silky \u2014 residual heat cooks the eggs without scrambling.","Serve immediately with extra parmesan."]}},
+
+{day:"Sunday",cal:1580,
+lunch:{name:"Salmon & avocado rice bowl",desc:"Soy, sesame & nori",
+ing:[["Salmon (frozen)","2 \u00d7 150g"],["Cooked jasmine rice","300g dry weight"],["Avocado","1, sliced"],["Soy sauce","3 tbsp"],["Sesame oil","1 tsp"],["Rice wine vinegar","1 tbsp"],["Honey","\u00bd tsp"],["Nori sheets","2, cut into strips"],["Sesame seeds","1 tsp"]],
+method:["Cook rice. Defrost and pan-sear or BBQ salmon. Break into chunks.","Mix soy, sesame oil, rice wine vinegar and honey for dressing.","Assemble bowls: rice, salmon, avocado slices, nori strips.","Drizzle dressing. Scatter sesame seeds."]},
+dinner:{name:"Brisket & bean chilli",desc:"Over rice, sour cream & cheddar",
+ing:[["Brisket (frozen)","300g, diced or shredded"],["Kidney beans","1 \u00d7 400g tin, drained"],["Cannellini beans","1 \u00d7 400g tin, drained"],["Diced tomatoes","1 \u00d7 400g tin"],["Brown onion","1, diced"],["Garlic","3 cloves"],["Ground cumin","2 tsp"],["Smoked paprika","1 tsp"],["Chilli flakes","\u00bd tsp"],["Beef stock","400ml"],["Oil","2 tbsp"],["Cooked rice","300g dry weight"],["Sour cream & cheddar","to serve"]],
+method:["Soften onion in oil 5 min. Add garlic, cumin, paprika and chilli \u2014 cook 2 min.","Add defrosted brisket, both beans, tomatoes and stock.","Simmer 25\u201330 min until thick and rich. Season.","Serve over rice with sour cream and grated cheddar."]}}
+]}
+];
+
+var SHOP=[
+{cat:"Supplementary proteins",items:[["Canned tuna in olive oil","12 \u00d7 185g tins"],["Canned anchovies","4 \u00d7 45g tins"],["Bacon or pancetta (cryovac, freeze)","500g"],["Smoked salmon (cryovac)","4 \u00d7 100g packs"]]},
+{cat:"Dairy & refrigerated",items:[["Free range eggs","5 dozen (60 eggs)"],["Cheddar block","1.5 kg"],["Mozzarella block","500g"],["Parmesan block","400g"],["Feta (cryovac)","400g"],["Cream cheese","250g"],["UHT thickened cream","4 \u00d7 300ml"],["UHT sour cream","4 \u00d7 200ml"],["Butter unsalted","1 kg"],["Full cream powdered milk","2 kg"]]},
+{cat:"Frozen vegetables",items:[["Frozen broccoli / broccolini","2 kg"],["Frozen peas","2 kg"],["Frozen corn kernels","1 kg"],["Frozen green beans","1 kg"],["Frozen bok choy / Asian greens","1 kg"],["Frozen spinach","1 kg"]]},
+{cat:"Fresh vegetables (use weeks 1\u20132)",items:[["Brown onions","3 kg"],["Garlic bulbs","10 bulbs"],["Fresh ginger","400g"],["Carrots","2 kg"],["Zucchini","6"],["Capsicum red & yellow","6 total"],["Spring onions","6 bunches"],["Cabbage green","2 small"],["Avocados (buy firm)","6"]]},
+{cat:"Root vegetables",items:[["Brushed potatoes","4 kg"],["Sweet potato","2 kg"]]},
+{cat:"Pasta, grains & noodles",items:[["Spaghetti","2 kg"],["Penne","2 kg"],["Pappardelle or fettuccine","1 kg"],["Soba noodles","500g"],["Ramen noodles","6 packs"],["Basmati rice","5 kg"],["Jasmine rice","2 kg"],["Red lentils","2 kg"],["Green / brown lentils","1 kg"]]},
+{cat:"Canned & jarred",items:[["Diced tomatoes","16 \u00d7 400g tins"],["Tomato passata","6 \u00d7 700ml jars"],["Cannellini beans","8 \u00d7 400g tins"],["Chickpeas","6 \u00d7 400g tins"],["Kidney beans","4 \u00d7 400g tins"],["Beef stock","4 \u00d7 1L cartons"],["Chicken stock","4 \u00d7 1L cartons"],["Coconut milk","4 \u00d7 400ml tins"],["Olives pitted kalamata","2 \u00d7 400g jars"],["Capers","3 \u00d7 100g jars"],["Jalape\u00f1os sliced (jar)","2 \u00d7 400g jars"],["Pickles / cornichons","1 \u00d7 500g jar"],["Corn chips","2 large bags"]]},
+{cat:"Bread making",items:[["Bread flour (strong)","8 kg"],["Plain flour","3 kg"],["Instant dried yeast","500g bulk"],["Sesame seeds","200g"]]},
+{cat:"Sauces & condiments",items:[["Soy sauce","2 \u00d7 500ml"],["Hoisin sauce","2 \u00d7 400ml"],["White miso paste","2 \u00d7 500g"],["Teriyaki sauce","500ml"],["Sweet chilli sauce","500ml"],["Fish sauce","300ml"],["Sesame oil","2 \u00d7 250ml"],["Rice wine vinegar","500ml"],["Dijon mustard","2 \u00d7 200g"],["Nori sheets","1 pack"],["Extra virgin olive oil","2 \u00d7 750ml"],["Vegetable oil","2L"]]},
+{cat:"Spices & dried herbs",items:[["Smoked paprika","100g"],["Ground cumin","100g"],["Ground coriander","75g"],["Chilli flakes","75g"],["Dried dill","50g"],["Dried rosemary","50g"],["Dried oregano","75g"],["Dried thyme","50g"],["Curry powder","100g"],["Dried basil","50g"],["Dried parsley","100g"]]},
+{cat:"Pantry, breakfast & snacks",items:[["UHT full cream milk","12 \u00d7 1L"],["Long-life orange juice","6 \u00d7 1L"],["Flour tortillas large","4 \u00d7 10-pack"],["Rolled oats","2 kg"],["Muesli / granola","1 kg"],["Mixed nuts unsalted","2 kg"],["Crackers / rice cakes","4 packs"],["Honey","500g"]]}
+];
+
+var NOTES=[
+{icon:"&#10052;",title:"Freezer strategy",text:"Pack salmon into 2-portion meal bags before departure. Pull to the bar fridge the night before use \u2014 texture is far better than microwave defrost. Rotate pulled pork and brisket so you\u2019re not defrosting the same protein two nights running. Plan 2\u20133 days ahead."},
+{icon:"&#127838;",title:"Bread baking",text:"Bake every 2\u20133 days. One 800g loaf covers two people for 2\u20133 days. Use your steam oven for a brilliant crust: 220\u00b0C conventional for 10 min, then 200\u00b0C steam for 20 min. Flatbreads take 30 min on the cooktop \u2014 flour, water, pinch of salt, roll thin, dry pan 2 min per side. Great with dal and shakshuka."},
+{icon:"&#127807;",title:"Fresh veg plan",text:"Use fresh onions, garlic, ginger, carrot, zucchini, capsicum, cabbage and spring onions in weeks 1\u20132. Weeks 3\u20134 meals are deliberately designed around frozen vegetables, lentils, beans and canned tomatoes so you\u2019re not chasing fresh produce."},
+{icon:"&#128031;",title:"Salmon variety",text:"Never the same prep twice running: pan-sear, BBQ, miso glaze, teriyaki, pesto crust, fishcakes, congee, chowder, pasta, rice bowl. Aim for 3\u20134 salmon meals per week. Defrost overnight in the bar fridge."},
+{icon:"&#128290;",title:"Calorie guide",text:"Breakfast adds 300\u2013400 cal (oats with powdered milk, eggs on toast, or muesli). Lunch and dinner combined sit around 1,100\u20131,300 cal, putting your daily total comfortably in the 1,500\u20131,700 range. Adjust rice and pasta portions to dial in exactly."},
+{icon:"&#9201;",title:"Batch cooking",text:"Make double batches of soups and stews \u2014 lentil soup, chilli and pulled pork ragu all keep 3 days in the fridge and reheat perfectly. The ragu on Wed/Thu week 3 is deliberately a double batch. Label anything you\u2019re holding over."},
+{icon:"&#9875;",title:"Protein rotation",text:"Salmon: 3\u20134\u00d7 per week. Pulled pork: 2\u00d7 per week. Brisket: 1\u20132\u00d7 per week. Canned tuna: 1\u00d7 per week. Eggs: most days as a component. Anchovies: 2 dinners as a flavour base. This spread means no protein fatigue across the 4 weeks."}
+];
+
+var currentWeek=0;
+
+function showTab(tab,el){
+  ['menu','shop','notes'].forEach(function(t){
+    var el2=document.getElementById('tab-'+t);
+    if(el2){el2.style.display='none';el2.classList.remove('active');}
+  });
+  var target=document.getElementById('tab-'+tab);
+  if(target){target.style.display=(tab==='menu')?'flex':'block';target.classList.add('active');}
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+}
+
+function buildWeekNav(){
+  var nav=document.getElementById('week-nav');
+  nav.innerHTML=WEEKS.map(function(w,i){
+    return '<button class="wbtn'+(i===0?' active':'')+'" onclick="selectWeek('+i+',this)">Week '+w.week+'</button>';
+  }).join('');
+}
+
+function selectWeek(i,el){
+  currentWeek=i;
+  document.querySelectorAll('.wbtn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  renderDays();
+}
+
+function renderDays(){
+  var container=document.getElementById('days-container');
+  var week=WEEKS[currentWeek];
+  container.innerHTML=week.days.map(function(d,di){
+    return '<div class="day-card">'+
+      '<div class="day-hdr"><span class="dname">'+d.day+'</span><span class="cal">~'+d.cal+' cal/day</span></div>'+
+      '<div class="meal-row">'+
+        '<div class="meal-label">Lunch</div>'+
+        '<div class="meal-name">'+d.lunch.name+'</div>'+
+        '<div class="meal-desc">'+d.lunch.desc+'</div>'+
+        '<button class="recipe-btn" onclick="openRecipe('+currentWeek+','+di+',\'lunch\')">&#128214; Recipe</button>'+
+      '</div>'+
+      '<div class="meal-row">'+
+        '<div class="meal-label dinner-lbl">Dinner</div>'+
+        '<div class="meal-name">'+d.dinner.name+'</div>'+
+        '<div class="meal-desc">'+d.dinner.desc+'</div>'+
+        '<button class="recipe-btn" onclick="openRecipe('+currentWeek+','+di+',\'dinner\')">&#128214; Recipe</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function openRecipe(weekIdx,dayIdx,meal){
+  var day=WEEKS[weekIdx].days[dayIdx];
+  var r=day[meal];
+  var inner=document.getElementById('modal-inner');
+  inner.innerHTML='<button class="close-btn" onclick="closeModal()" aria-label="Close">&times;</button>'+
+    '<div class="modal-meta">'+meal.charAt(0).toUpperCase()+meal.slice(1)+' \u00b7 '+day.day+' \u00b7 Week '+(weekIdx+1)+'</div>'+
+    '<h2>'+r.name+'</h2>'+
+    '<div class="serves">Serves 2</div>'+
+    '<div class="section-hdr">Ingredients</div>'+
+    '<ul class="ing-list">'+
+      r.ing.map(function(i){return '<li>'+i[0]+'<span>'+i[1]+'</span></li>';}).join('')+
+    '</ul>'+
+    '<div class="section-hdr">Method</div>'+
+    r.method.map(function(s,idx){
+      return '<div class="method-step"><div class="step-num">'+(idx+1)+'</div><div class="step-text">'+s+'</div></div>';
+    }).join('');
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+}
+
+function handleModalClick(e){
+  if(e.target.id==='modal') closeModal();
+}
+
+function buildShop(){
+  var c=document.getElementById('shop-content');
+  c.innerHTML=SHOP.map(function(s){
+    return '<div class="shop-cat">'+
+      '<div class="shop-cat-hdr">'+s.cat+'</div>'+
+      s.items.map(function(i){
+        return '<div class="shop-item"><span class="iname">'+i[0]+'</span><span class="iqty">'+i[1]+'</span></div>';
+      }).join('')+
+    '</div>';
+  }).join('');
+}
+
+function copyList(){
+  var text=SHOP.map(function(s){
+    return s.cat.toUpperCase()+'\n'+s.items.map(function(i){return i[0]+' \u2014 '+i[1];}).join('\n');
+  }).join('\n\n');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){
+      var btn=document.querySelector('.copy-btn');
+      btn.textContent='Copied!';
+      setTimeout(function(){btn.textContent='Copy full list for Woolworths Birkdale';},2500);
+    });
+  } else {
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    var btn=document.querySelector('.copy-btn');
+    btn.textContent='Copied!';
+    setTimeout(function(){btn.textContent='Copy full list for Woolworths Birkdale';},2500);
+  }
+}
+
+function buildNotes(){
+  var c=document.getElementById('notes-content');
+  c.innerHTML=NOTES.map(function(n){
+    return '<div class="note-card">'+
+      '<div class="note-title">'+n.icon+' '+n.title+'</div>'+
+      '<div class="note-text">'+n.text+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+buildWeekNav();
+renderDays();
+buildShop();
+buildNotes();
+</script>
+</body>
+</html>
